@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSCA Chinese Exam Simulator</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      width: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: 100%;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #718096;
+    }
+
+    .exam-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .info-item {
+      background: #f7fafc;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .info-label {
+      font-size: 12px;
+      color: #718096;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-success {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #38a169;
+    }
+
+    .timer {
+      position: sticky;
+      top: 0;
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+
+    .timer-text {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2d3748;
+    }
+
+    .timer-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .passage-box {
+      background: #f7fafc;
+      border-left: 4px solid #667eea;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      line-height: 1.8;
+      color: #2d3748;
+    }
+
+    .passage-title {
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .question-number {
+      background: #667eea;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-right: 12px;
+    }
+
+    .question-text {
+      font-size: 16px;
+      color: #2d3748;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .option {
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .option:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+    }
+
+    .option.selected {
+      border-color: #667eea;
+      background: #edf2f7;
+    }
+
+    .option-label {
+      font-weight: bold;
+      margin-right: 12px;
+      color: #667eea;
+    }
+
+    .result-section {
+      text-align: center;
+      padding: 32px;
+    }
+
+    .score-display {
+      font-size: 72px;
+      font-weight: bold;
+      color: #667eea;
+      margin: 24px 0;
+    }
+
+    .score-text {
+      font-size: 24px;
+      color: #2d3748;
+      margin-bottom: 32px;
+    }
+
+    .review-question {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .correct-answer {
+      background: #c6f6d5;
+      border: 2px solid #48bb78;
+    }
+
+    .wrong-answer {
+      background: #fed7d7;
+      border: 2px solid #f56565;
+    }
+
+    .explanation {
+      background: #f7fafc;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      border-left: 4px solid #667eea;
+    }
+
+    .explanation-title {
+      font-weight: bold;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .explanation-text {
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #667eea;
+      transition: width 0.3s ease;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div id="startScreen" class="card">
+    <div class="header">
+     <h1 class="title" id="examTitle">🎓 CSCA 文科中文考试模拟题（完整版）</h1>
+     <p class="subtitle" id="examSubtitle">by lcnpalembang-08994477998</p>
+    </div>
+    <div class="exam-info">
+     <div class="info-item">
+      <div class="info-label">
+       考试时长
+      </div>
+      <div class="info-value">
+       90分钟
+      </div>
+     </div>
+     <div class="info-item">
+      <div class="info-label">
+       题目数量
+      </div>
+      <div class="info-value">
+       80题
+      </div>
+     </div>
+     <div class="info-item">
+      <div class="info-label">
+       得分范围
+      </div>
+      <div class="info-value">
+       0-100
+      </div>
+     </div>
+    </div><button class="btn btn-primary" id="startButton" onclick="startExam()">开始考试 / Mulai Ujian</button>
+   </div>
+   <div id="examScreen" class="hidden">
+    <div class="timer"><span class="timer-text">剩余时间:</span> <span class="timer-value" id="timerDisplay">90:00</span>
+    </div>
+    <div class="card">
+     <div class="progress-bar">
+      <div class="progress-fill" id="progressBar"></div>
+     </div>
+     <div id="questionsContainer"></div><button class="btn btn-success" id="submitButton" onclick="submitExam()">提交答案 / Submit</button>
+    </div>
+   </div>
+   <div id="resultScreen" class="hidden">
+    <div class="card">
+     <div class="result-section">
+      <h2 class="title">考试完成！</h2>
+      <div class="score-display" id="scoreDisplay">
+       0
+      </div>
+      <p class="score-text">您的得分 / Your Score</p><button class="btn btn-primary" onclick="showReview()">查看详细解析 / View Review</button>
+     </div>
+    </div>
+   </div>
+   <div id="reviewScreen" class="hidden">
+    <div class="card">
+     <h2 class="title">答案解析 / Answer Review</h2>
+     <div id="reviewContainer"></div><button class="btn btn-primary" onclick="restartExam()">重新开始 / Restart</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      exam_title: '🎓 CSCA 文科中文考试模拟题（完整版）',
+      exam_subtitle: 'by lcnpalembang-08994477998',
+      start_button_text: '开始考试 / Mulai Ujian',
+      submit_button_text: '提交答案 / Submit'
+    };
+
+    let config = { ...defaultConfig };
+
+    const questions = [
+      {
+        section: 'A. 识解汉字',
+        question: '下列词语中"观"字的意思与其他三个不同的是：',
+        options: ['观看', '观念', '观赏', '参   '],
+        correct: 1,
+        explanation: '观念=想法，其余均与"看"有关。Arti: "观" pada (B) berarti "konsep".'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"明"字表示"了解、懂"的是：',
+        options: ['明亮', '明白', '明信片', '明星'],
+        correct: 1,
+        explanation: '"明白"表示理解、懂得的意思。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"史"字含"历史"意义的是：',
+        options: ['史诗', '外史', '史料', '史观'],
+        correct: 2,
+        explanation: '"史料"指历史资料，直接与历史相关。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"义"字表示"道德正义"的是：',
+        options: ['正义', '意义', '定义', '主义'],
+        correct: 0,
+        explanation: '"正义"直接表达道德和公平的含义。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"政"与政治相关的是：',
+        options: ['政务', '政治家', '政见', '行政'],
+        correct: 1,
+        explanation: '"政治家"直接指从事政治工作的人。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"教"表示"教学行为"的是：',
+        options: ['教学', '教派', '教训', '教义'],
+        correct: 0,
+        explanation: '"教学"直接指教育和学习的活动。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"论"表示"讨论"的是：',
+        options: ['论断', '理论', '争论', '讨论'],
+        correct: 3,
+        explanation: '"讨论"最直接表示交流观点的行为。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"化"表示"变   过程"的是：',
+        options: ['美化', '文化', '变化', '化学'],
+        correct: 2,
+        explanation: '"变化"直接表示改变的过程。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"文"表示"文化、文明"的是：',
+        options: ['文具', '文章', '文明', '文件'],
+        correct: 2,
+        explanation: '"文明"直接表示社会文化发展的状态。'
+      },
+      {
+        section: 'A. 识解汉字',
+        question: '"法"表示"法律"的是：',
+        options: ['司法', '语法', '方法', '法子'],
+        correct: 0,
+        explanation: '"司法"直接与法律系统相关。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '历史研究需要大量的资料和_______。',
+        options: ['娱乐', '阅读', '游戏', '实验'],
+        correct: 1,
+        explanation: '历史研究需要通过阅读来获取知识。'
+      },
+      {
+        section: 'B.    词填空',
+        question: '文学作品往往通过细节_______人物性格。',
+        options: ['忽略', '展现', '阻止', '防止'],
+        correct: 1,
+        explanation: '文学作品通过细节来展示人物特点。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '一个成熟的社会需要公民具备基本的_______能力。',
+        options: ['批判思考', '绘画', '唱歌', '表演'],
+        correct: 0,
+        explanation: '成熟社会需要公民有独立思考和判断能力。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '新闻报道必须保证事实的_______。',
+        options: ['随意性', '客观性', '  糊性', '神秘性'],
+        correct: 1,
+        explanation: '  闻需要客观真实地报道事实。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '阅读文学作品需要一定的_______能力。',
+        options: ['想象', '跑步', '计算', '音乐'],
+        correct: 0,
+        explanation: '文学作品需要读者发挥想象力理解。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '教育的目的之一是培养学生的_______能力。',
+        options: ['消费', '思考', '否定', '运动'],
+        correct: 1,
+        explanation: '教育重要目标是培养思考能力。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '这节课老师通过例子_______了课堂重点。',
+        options: ['混乱', '强调', '减少', '破坏'],
+        correct: 1,
+        explanation: '老师用例子来突出重要内容。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '研究社会问题必须从多个_______进行分析。',
+        options: ['角度', '地点', '人物', '颜色'],
+        correct: 0,
+        explanation: '社会问题需要多角度全面分析。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '学习语言最重要的是坚持和_______。',
+        options: ['累积', '速度', '数量', '游戏'],
+        correct: 0,
+        explanation: '语言学习需要长期积累。'
+      },
+      {
+        section: 'B. 选词填空',
+        question: '这篇文章的中心思想非常_______。',
+        options: ['模糊', '明确', '复杂', '奇怪'],
+        correct: 1,
+        explanation: '好文章的中心思想应该清晰明确。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"研究"最接近：',
+        options: ['探索', '观看', '练习', '反对'],
+        correct: 0,
+        explanation: '研究与探索都表示  入了解事物。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"描述"意思接近：',
+        options: ['说明', '推迟', '隐藏', '改变'],
+        correct: 0,
+        explanation: '描述和说明都是表达事物特征。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"观点"最接近：',
+        options: ['看法', '目标', '路线', '经验'],
+        correct: 0,
+        explanation: '观点就是对事物的看法和见解。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"理论"与哪个关系密切？',
+        options: ['实践', '工具', '观念', '价格'],
+        correct: 2,
+        explanation: '理论是系统化的观念和思想。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"阅读"最接近：',
+        options: ['浏览', '休息', '创作', '观看表演'],
+        correct: 0,
+        explanation: '阅读和浏览都是获取文字信息。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"观察"意思接近：',
+        options: ['注意', '加工', '控制', '改造'],
+        correct: 0,
+        explanation: '观察就是仔细注意事物。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"强调"最接近：',
+        options: ['重视', '忽略', '增加', '修正'],
+        correct: 0,
+        explanation: '强调就是特别重视某个方面。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"象征"最接近：',
+        options: ['表示', '批评', '打开', '回忆'],
+        correct: 0,
+        explanation: '象征是用具体事物表示抽象含义。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"结构"最接近：',
+        options: ['组成', '速度', '目标', '内容'],
+        correct: 0,
+        explanation: '结构指事物的组成方式。'
+      },
+      {
+        section: 'C. 辨析词语',
+        question: '"发展"最接近：',
+        options: ['进步', '停止', '倒退', '减少'],
+        correct: 0,
+        explanation: '发展表示向前进步的过程。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '   列段落：②    界上的文化多种多样。③ 文化差异是正常现象。④ 每一种文化都有其独特价值。① 因此我们应该尊重不同文化。',
+        options: ['②③④①', '①②③④', '④③②①', '③②①④'],
+        correct: 0,
+        explanation: '先说文化多样，再说差异正常，然后说各有价值，最后得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 阅读能提升语言能力。② 阅读可以开阔视野。③ 阅读让我们了解世界。④ 因此我们应坚持阅读。',
+        options: ['①②③④', '④③②①', '②①③④', '③④①②'],
+        correct: 0,
+        explanation: '列举阅读的好处，最后得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 教育是国家发展的基础。② 教育能培养人才。③ 国家越重视教育社会越进步。④ 因此教育投入非   必要。',
+        options: ['①②③④', '②①④③', '④①②③', '③②①④'],
+        correct: 0,
+        explanation: '说明教育重要性，最后得出投入必要的结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 历史让我们认识过去。② 过去影响现在。③ 现在决定未来。④ 所以研究历史十分重要。',
+        options: ['①②③④', '④③②①', '②①③④', '③②④①'],
+        correct: 0,
+        explanation: '从过去到现在到未来的逻辑顺序。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 艺术来源于   活。② 生活给予艺术灵感。③ 艺术也反作用于生活。④ 因此艺术与生活密不可分。',
+        options: ['①②③④', '③①②④', '②③①④', '④①②③'],
+        correct: 0,
+        explanation: '说明艺术与生活的关系，最后得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 哲学关注世界的本质。② 它通过思辨探索真理。③ 哲学能指导人类的行为。④ 因此哲学在社会中具有重要意义。',
+        options: ['①②③④', '④①②③', '②③①④', '③①④②'],
+        correct: 0,
+        explanation: '介绍哲学特点和作用，最后总结重要性。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 新闻要真实可靠。② 因为新闻承担社会监督功能。③    果新闻失真，会造成误导。④ 所以新闻工作者要保持职业操守。',
+        options: ['①②③④', '②①③④', '③④①②', '④②①③'],
+        correct: 0,
+        explanation: '提出要求，说明原因，指出后果，得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 阅读是一种独立思考的方式。② 它让我们不断发现新观点。③ 阅读可以拓展我们对世界的认识。④ 因此终身阅读十分必要。',
+        options: ['①②③④', '③②①④', '②③④①', '④①②③'],
+        correct: 0,
+        explanation: '定义阅读，说明作用，最后得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 社交媒体改变了人们获取信息的方式。② 大量信息让我们需要选择并判断真伪。③ 这要求我们   备较强的信息识别能力。④ 因此媒体  养教育非常重要。',
+        options: ['①②③④', '④①②③', '②①③④', '③④②①'],
+        correct: 0,
+        explanation: '说明现象，提出挑战，指出要求，得出结论。'
+      },
+      {
+        section: 'D. 选词成段',
+        question: '排列句子：① 教师是知识的传播者。② 也是学生成长的引导者。③ 教师的工作不仅传授知识。④ 更是影响学生人生的重要力量。',
+        options: ['①②③④', '③①②④', '①③②④', '②①④③'],
+        correct: 2,
+        explanation: '先介绍教师角色，再总结其重要性。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '要想提高阅读能力，必须_______。',
+        options: ['多做阅读练习', '多看电视', '多玩游戏', '多睡觉'],
+        correct: 0,
+        explanation: '提高阅读能力需要通过练习来实现。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '新闻报道必须做到_______。',
+        options: ['客观真实', '夸张有趣', '模糊不清', '主观偏见'],
+        correct: 0,
+        explanation: '新闻的基本要求是客观和真实。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '一个优秀的老师应该_______。',
+        options: ['不断提升自己', '只教课本', '不管学生', '追求名利'],
+        correct: 0,
+        explanation: '优秀教师需要持续学习和提升。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '研究社会问题时，我们需要_______。',
+        options: ['多角度分析', '单一思考', '忽视事实', '随意判断'],
+        correct: 0,
+        explanation: '社会问题复杂，需要全面分析。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '艺术创作需要_______。',
+        options: ['积累与实践', '急于求  ', '盲目模仿', '放弃努力'],
+        correct: 0,
+        explanation: '艺术创作需要长期积累和不断实践。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '学语言要多_______。',
+        options: ['练习', '休息', '抱怨', '放弃'],
+        correct: 0,
+        explanation: '语言学习需要大量练习。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '历史研究应依靠_______。',
+        options: ['材料', '想象', '猜测', '传说'],
+        correct: 0,
+        explanation: '历史研究必须基于真实材料。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '课堂讨论需要学生积极_______。',
+        options: ['参与', '睡觉', '玩手机', '逃课'],
+        correct: 0,
+        explanation: '讨论需要学生主动参与。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '文学批评需要具备_______。',
+        options: ['   断力', '偏见', '情绪', '   从'],
+        correct: 0,
+        explanation: '批评需要理性的判断能力。'
+      },
+      {
+        section: 'E. 补全语句',
+        question: '教育改革的目标是提高_______。',
+        options: ['教学质量', '学费', '考试难度', '作业量'],
+        correct: 0,
+        explanation: '改革的核心目标是提升质量。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '文章主要讲的是：',
+        options: ['古代政治', '古代教育中的师道', '老师工资', '古代科技'],
+        correct: 1,
+        explanation: '文章核心讨论古代教育中师道的重要性。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '古代教师最重要的任务是什么？',
+        options: ['管理学校', '教学生做事', '教授知识与做人', '处罚学生'],
+        correct: 2,
+        explanation: '文中明确指出老师要传授知识和教做人。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '学生对老师应该怎样？',
+        options: ['不在乎', '尊敬', '反对', '批评'],
+        correct: 1,
+        explanation: '文中提到学生必须尊敬老师。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '"以身作则"意思是：',
+        options: ['用身体教学', '老师要成为榜样', '要多讲道理', '要多上课'],
+        correct: 1,
+        explanation: '以身作则指通过自己的行为做榜样。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '良好的师生关系能：',
+        options: ['让课堂更吵', '提高学习效果', '降低成绩', '让学生更害怕'],
+        correct: 1,
+        explanation: '好的师生关系能促进学习效果。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '古代教育强调师道的原因是：',
+        options: ['教师人数少', '道德教育重要', '学生不守纪律', '老师学历低'],
+        correct: 1,
+        explanation: '古代教育重视道德培养。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '文中"行为影响学生"说明老师要：',
+        options: ['说得多', '做得好', '管得严', '检查多'],
+        correct: 1,
+        explanation: '老师要用行为影响，就是要做得好。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '古代学生遵守课堂礼仪主要是为了：',
+        options: ['考试', '表现礼貌', '得奖', '不挨骂'],
+        correct: 1,
+        explanation: '课堂礼仪体现对老师的尊敬和礼貌。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '"知识与品德共同成长"说明教育包括：',
+        options: ['身体', '娱乐', '知识与道德', '饮食'],
+        correct: 2,
+        explanation: '教育包含知识传授和品德培养两方面。'
+      },
+      {
+        section: 'F. 阅读一',
+        passage: '在中国古代教育中，"师道"具有重要地位。老师不仅传授知识，更重要的是教学生如何做人。因此，学生必须尊敬老师，遵守课堂礼仪。而老师也要用自己的行为影响学生，以身作则。良好的师生关系能促进学习效果，使学生在知识与品德上共同成长。',
+        question: '本文的主旨是：',
+        options: ['学校不够多', '古代老师纪律严', '师生关系的重要性', '学生要努力读书'],
+        correct: 2,
+        explanation: '文章强调良好师生关系的重要作用。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '文章主要讨论什么？',
+        options: ['科技的影响', '阅读的重要性', '社交媒体的危害', '信息来源的变化'],
+        correct: 1,
+        explanation: '文章核心讨论阅读在信息时代的重要性。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '阅读与碎片化信息相比的优势是：',
+        options: ['更刺激', '更系统', '更轻松', '更快速'],
+        correct: 1,
+        explanation: '文中提到阅读能系统地理解知识。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '阅读能够提高什么能力？',
+        options: ['动手能力', '判断与分析能力', '唱歌能力', '力气'],
+        correct: 1,
+        explanation: '文中提到阅读培养思考、分析和判断能力。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '社交媒体时代信息的特点是：',
+        options: ['很可靠', '很简单', '纷繁复杂', '很缓慢'],
+        correct: 2,
+        explanation: '文中描述社交媒体时代信息纷繁复杂。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '为什么更需要阅读？',
+        options: ['因为书多', '因为假信息多', '因为学习难', '因为没有电视'],
+        correct: 1,
+        explanation: '信息复杂需要阅读来提高判断真伪的能力。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '阅读对语言表达的作用是：',
+        options: ['没有影响', '会变差', '能提高', '会变得复杂'],
+        correct: 2,
+        explanation: '文中提到阅读能提高语言表达能力。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '"阅读的重要性不会减少"说明：',
+        options: ['阅读是永恒的能力', '人们不喜欢科技', '科技会消失', '信息会减少'],
+        correct: 0,
+        explanation: '阅读作为基本能力永远重要。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '文章认为碎片化信息的问题是：',
+        options: ['速度快', '太系统', '不够深', '太贵'],
+        correct: 2,
+        explanation: '碎片化信息与系统阅读相比不够深入。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '根据文章，不阅读的人可能缺乏：',
+        options: ['分析能力', '体育能力', '音乐能力', '绘画能力'],
+        correct: 0,
+        explanation: '阅读培养分析和判断能力，不阅读就会缺乏。'
+      },
+      {
+        section: 'G. 阅读二',
+        passage: '随着信息时代的发展，人们获取知识的方式越来越多。然而，阅读依然是最基本、最有效的学习途径。首先，阅读能够帮助人们系统地理解一个领域的知识，而不是碎片化地接受信息。其次，阅读可以培养人的思考能力，使人学会分析问题、判断信息的真伪。在社交媒体盛行的时代，各种信息纷繁复杂，更需要阅读来提高人们的判断力。此外，阅读还能够提高语言表达能力，使人在学习和工作中都能更加自信。因此，无论科技如何发展，阅读的重要性都不会减少。',
+        question: '本文的主旨是：',
+        options: ['阅读比社交媒体重要', '阅读是必要的学习方法', '阅读是最难的学习方法', '阅读不受欢迎'],
+        correct: 1,
+        explanation: '文章强调阅读作为学习方法的必要性。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '文章主要介绍什么？',
+        options: ['传统节日的食品', '中国传统节日的文化意义', '古代历史故事', '节日的数量'],
+        correct: 1,
+        explanation: '文章讨论传统节日的文化意义和价值。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '春节的主题是：',
+        options: ['爱国', '团圆', '勇敢', '创造'],
+        correct: 1,
+        explanation: '文中提到春节通过团圆活动表达对家庭的重视。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '端午节纪念的人物是：',
+        options: ['孔子', '李白', '屈原', '曹操'],
+        correct: 2,
+        explanation: '文中明确提到端午节纪念爱国诗人屈原。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '端午节的主要活动之一是：',
+        options: ['赏月', '吃粽子', '赏花', '看烟花'],
+        correct: 1,
+        explanation: '文中提到端午节吃粽子。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '中秋节象征：',
+        options: ['健康', '力量', '团圆', '财富'],
+        correct: 2,
+        explanation: '文中明确说中秋节象征团圆。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '传统节日的文化功能是：',
+        options: ['娱乐', '文化传承', '销售商品', '增加收入'],
+        correct: 1,
+        explanation: '文中强调节日是文化传承的重要方式。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '"了解历史"主要指通过：',
+        options: ['旅游', '节日活动', '看电影', '吃饭'],
+        correct: 1,
+        explanation: '文中说通过节日活动了解历史。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '传统节日能增强：',
+        options: ['记忆力', '民族认同感', '锻炼能力', '销售能力'],
+        correct: 1,
+        explanation: '文中提到节日能增强民族认同感。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '为什么传统节日不会消失？',
+        options: ['食物好吃', '文化价值独特', '学生喜欢', '假期多'],
+        correct: 1,
+        explanation: '文中说节日具有不可替代的文化价值。'
+      },
+      {
+        section: 'H. 阅读三',
+        passage: '中国传统节日蕴含丰富的文化意义。春节是中国最重要的节日，人们通过团圆、拜年等活动表达对家庭的重视。端午节纪念爱国诗人屈原，人们赛龙舟、吃粽子，以表达对历史人物的尊敬。中秋节则象征团圆，人们赏月、吃月饼，希望家人平安。传统节日不仅是庆祝活动，更是文化传承的重要方式，通过这些节日，人们能够了解历史，增强民族认同感。因此，中国传统节日在现代社会依然具有不可替代的价值。',
+        question: '本文的中心思想：',
+        options: ['节日是一种娱乐方式', '传统节日具有文化传承价值', '节日是古代人的创造', '节日越来越多了'],
+        correct: 1,
+        explanation: '文章核心强调传统节日的文化传承价值。'
+      }
+    ];
+
+    let shuffledQuestions = [];
+    let userAnswers = [];
+    let timeRemaining = 5400;
+    let timerInterval;
+
+    function shuffle(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function startExam() {
+      shuffledQuestions = shuffle(questions);
+      shuffledQuestions.forEach(q => {
+        const indices = [0, 1, 2, 3];
+        const shuffledIndices = shuffle(indices);
+        q.shuffledOptions = shuffledIndices.map(i => q.options[i]);
+        q.correctIndex = shuffledIndices.indexOf(q.correct);
+      });
+
+      userAnswers = new Array(shuffledQuestions.length).fill(null);
+      
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('examScreen').classList.remove('hidden');
+      
+      renderQuestions();
+      startTimer();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      let lastPassage = '';
+      
+      shuffledQuestions.forEach((q, index) => {
+        const questionDiv = document.createElement('div');
+        questionDiv.className = 'question-card';
+        
+        let passageHtml = '';
+        if (q.passage && q.passage !== lastPassage) {
+          passageHtml = `
+            <div class="passage-box">
+              <div class="passage-title">📖 阅读短文：</div>
+              <div>${q.passage}</div>
+            </div>
+          `;
+          lastPassage = q.passage;
+        } else if (q.passage) {
+          lastPassage = q.passage;
+        } else {
+          lastPassage = '';
+        }
+        
+        let optionsHtml = '';
+        q.shuffledOptions.forEach((option, optIndex) => {
+          const isSelected = userAnswers[index] === optIndex;
+          optionsHtml += `
+            <div class="option ${isSelected ? 'selected' : ''}" onclick="selectAnswer(${index}, ${optIndex})">
+              <span class="option-label">${String.fromCharCode(65 + optIndex)}.</span>
+              <span>${option}</span>
+            </div>
+          `;
+        });
+
+        questionDiv.innerHTML = `
+          ${passageHtml}
+          <div class="question-header">
+            <span class="question-number">${index + 1}</span>
+            <span class="question-text">${q.question}</span>
+          </div>
+          <div class="options">
+            ${optionsHtml}
+          </div>
+        `;
+        
+        container.appendChild(questionDiv);
+      });
+
+      updateProgress();
+    }
+
+    function selectAnswer(questionIndex, optionIndex) {
+      userAnswers[questionIndex] = optionIndex;
+      renderQuestions();
+    }
+
+    function updateProgress() {
+      const answered = userAnswers.filter(a => a !== null).length;
+      const percentage = (answered / shuffledQuestions.length) * 100;
+      document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function startTimer() {
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      document.getElementById('timerDisplay').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function submitExam() {
+      clearInterval(timerInterval);
+      
+      let correctCount = 0;
+      shuffledQuestions.forEach((q, index) => {
+        if (userAnswers[index] === q.correctIndex) {
+          correctCount++;
+        }
+      });
+
+      const score = Math.round((correctCount / shuffledQuestions.length) * 100);
+      
+      document.getElementById('examScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+      document.getElementById('scoreDisplay').textContent = score;
+    }
+
+    function showReview() {
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('reviewScreen').classList.remove('hidden');
+      
+      const container = document.getElementById('reviewContainer');
+      container.innerHTML = '';
+
+      shuffledQuestions.forEach((q, index) => {
+        const isCorrect = userAnswers[index] === q.correctIndex;
+        const userAnswerText = userAnswers[index] !== null ? q.shuffledOptions[userAnswers[index]] : '未作答';
+        const correctAnswerText = q.shuffledOptions[q.correctIndex];
+
+        const reviewDiv = document.createElement('div');
+        reviewDiv.className = 'review-question';
+        
+        let passageHtml = '';
+        if (q.passage) {
+          passageHtml = `
+            <div class="passage-box" style="margin-bottom: 16px;">
+              <div class="passage-title">📖 阅读短文：</div>
+              <div>${q.passage}</div>
+            </div>
+          `;
+        }
+        
+        reviewDiv.innerHTML = `
+          ${passageHtml}
+          <div class="question-header">
+            <span class="question-number" style="background: ${isCorrect ? '#48bb78' : '#f56565'}">${index + 1}</span>
+            <span class="question-text">${q.question}</span>
+          </div>
+          <div style="margin-top: 16px;">
+            <div style="margin-bottom: 8px;">
+              <strong>您的答案：</strong>
+              <span style="color: ${isCorrect ? '#48bb78' : '#f56565'}; font-weight: bold;">
+                ${userAnswerText}
+              </span>
+            </div>
+            <div style="margin-bottom: 8px;">
+              <strong>正确答案：</strong>
+              <span style="color: #48bb78; font-weight: bold;">
+                ${correctAnswerText}
+              </span>
+            </div>
+          </div>
+          <div class="explanation">
+            <div class="explanation-title">📖 解析：</div>
+            <div class="explanation-text">${q.explanation}</div>
+          </div>
+        `;
+        
+        container.appendChild(reviewDiv);
+      });
+    }
+
+    function restartExam() {
+      timeRemaining = 5400;
+      userAnswers = [];
+      shuffledQuestions = [];
+      
+      document.getElementById('reviewScreen').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    async function onConfigChange(newConfig) {
+      const titleElement = document.getElementById('examTitle');
+      const subtitleElement = document.getElementById('examSubtitle');
+      const startButton = document.getElementById('startButton');
+      const submitButton = document.getElementById('submitButton');
+
+      if (titleElement) {
+        titleElement.textContent = newConfig.exam_title || defaultConfig.exam_title;
+      }
+      if (subtitleElement) {
+        subtitleElement.textContent = newConfig.exam_subtitle || defaultConfig.exam_subtitle;
+      }
+      if (startButton) {
+        startButton.textContent = newConfig.start_button_text || defaultConfig.start_button_text;
+      }
+      if (submitButton) {
+        submitButton.textContent = newConfig.submit_button_text || defaultConfig.submit_button_text;
+      }
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: () => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['exam_title', cfg.exam_title || defaultConfig.exam_title],
+          ['exam_subtitle', cfg.exam_subtitle || defaultConfig.exam_subtitle],
+          ['start_button_text', cfg.start_button_text || defaultConfig.start_button_text],
+          ['submit_button_text', cfg.submit_button_text || defaultConfig.submit_button_text]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a97e927528ce77a',t:'MTc2NDk4MzUwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
